@@ -76,6 +76,38 @@ jobs:
           echo "Échec du test de fumée" && cat "$APP_DIR/app.log"
           exit 1
 
+      - name: Test fonctionnel
+        run: |
+          BASE="http://localhost:$APP_PORT"
+          TITLE="Test M6 staging"
+
+          STATUS=$(curl -s -o "$RUNNER_TEMP/created.json" -w '%{http_code}' \
+            -X POST "$BASE/tasks" -H 'Content-Type: application/json' \
+            -d "{\"title\":\"$TITLE\"}")
+          echo "POST /tasks -> HTTP $STATUS"
+          cat "$RUNNER_TEMP/created.json"; echo
+          if [ "$STATUS" != "201" ]; then
+            echo "Échec : statut 201 attendu"
+            exit 1
+          fi
+
+          STATUS=$(curl -s -o "$RUNNER_TEMP/read.json" -w '%{http_code}' "$BASE/tasks/1")
+          echo "GET /tasks/1 -> HTTP $STATUS"
+          cat "$RUNNER_TEMP/read.json"; echo
+          if [ "$STATUS" != "200" ]; then
+            echo "Échec : statut 200 attendu"
+            exit 1
+          fi
+
+          TITLE="$TITLE" READ_FILE="$RUNNER_TEMP/read.json" node -e '
+            const task = JSON.parse(require("fs").readFileSync(process.env.READ_FILE, "utf8"));
+            if (task.id !== 1 || task.title !== process.env.TITLE) {
+              console.error("Échec : tâche inattendue", task);
+              process.exit(1);
+            }
+            console.log("Test fonctionnel OK : tâche", task.id, "-", task.title);
+          '
+
   deploy-production:
     needs: deploy-staging
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -109,7 +141,6 @@ jobs:
           done
           echo "Échec du test de fumée" && cat "$APP_DIR/app.log"
           exit 1
-
   release:
     needs: deploy-production
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
