@@ -1,3 +1,4 @@
+
 const { test, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert');
 const app = require('../src/app');
@@ -136,4 +137,11 @@ test('GET /stats reste à jour après un ajout', async () => {
   await sendJson('POST', '/tasks', { title: 'Nouvelle tâche' });
   const apres = await (await fetch(`${baseUrl}/stats`)).json();
   assert.strictEqual(apres.total, avant.total + 1);
+});
+
+// M3 - Test de sécurité : validation du nom d'hôte
+test('GET /admin/ping refuse un nom d\'hôte dangereux', async () => {
+  const host = encodeURIComponent('nom;invalide');
+  const res = await fetch(`${baseUrl}/admin/ping?host=${host}`);
+  assert.strictEqual(res.status, 400);
 });
