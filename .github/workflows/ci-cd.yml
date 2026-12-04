@@ -103,6 +103,9 @@ jobs:
     needs: [ci, secrets]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: self-hosted
+    permissions:
+      contents: read
+      attestations: read
     env:
       APP_DIR: /tmp/devops-projet/staging
       APP_PORT: 3001
@@ -111,6 +114,11 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: app
+
+      - name: Vérifier l'attestation de provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify app.zip --repo ${{ github.repository }}
 
       - name: Déployer en staging
         run: |
@@ -174,6 +182,9 @@ jobs:
     needs: deploy-staging
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: self-hosted
+    permissions:
+      contents: read
+      attestations: read
     environment: production
     env:
       APP_DIR: /tmp/devops-projet/production
@@ -183,6 +194,11 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: app
+
+      - name: Vérifier l'attestation de provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify app.zip --repo ${{ github.repository }}
 
       - name: Déployer en production
         run: |
