@@ -71,7 +71,7 @@ jobs:
       APP_PORT: 3001
     steps:
       - name: Télécharger l'artefact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: app
 
@@ -137,7 +137,7 @@ jobs:
       APP_PORT: 3002
     steps:
       - name: Télécharger l'artefact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: app
 
