@@ -18,7 +18,9 @@ Nous répondons sous 72 heures.
 | Dépendances | npm audit, Dependency Review et Dependabot | CI, pull request et surveillance continue | Oui pour les vulnérabilités High et Critical détectées par les contrôles CI |
 | Analyse du code | CodeQL - security-extended | Pull request et push sur main | Oui à partir du niveau High |
 | Durcissement | Helmet, Express Rate Limit, limite JSON et tests de sécurité | CI et déploiements | Oui en cas d'échec des tests |
-| Provenance | SBOM CycloneDX et GitHub Artifact Attestations | Build sur main | Oui pour la génération ; vérification manuelle du paquet |
+| Provenance | SBOM CycloneDX et GitHub Artifact Attestations | Build sur main | Oui, génération et vérification avant chaque déploiement |
+
+| Scan complémentaire | Trivy (vulnérabilités et secrets) | Pull request et push sur main | Non |
 
 ## Protection du dépôt
 
