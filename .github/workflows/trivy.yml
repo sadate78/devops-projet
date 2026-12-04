@@ -1,0 +1,41 @@
+name: Trivy Security Scan
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Scanner les vulnerabilites et les secrets
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          version: 'v0.77.0'
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'vuln,secret'
+          format: 'table'
+          exit-code: '0'
+          output: 'trivy-report.txt'
+          cache: false
+
+      - name: Afficher le rapport
+        run: cat trivy-report.txt
+
+      - name: Publier le rapport Trivy
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy-report.txt
+          retention-days: 7
