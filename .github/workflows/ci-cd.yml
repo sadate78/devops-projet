@@ -81,7 +81,7 @@ jobs:
 
       - name: Générer la SBOM
         if: matrix.node-version == 24
-        run: npm sbom --sbom-format cyclonedx --omit dev > sbom.cdx.json
+        run: npm sbom --sbom-format cyclonedx --omit dev --package-lock-only > sbom.cdx.json
 
       - name: Attester la provenance du paquet
         if: matrix.node-version == 24 && github.event_name != 'pull_request'
