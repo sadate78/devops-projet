@@ -1,10 +1,27 @@
+
 const express = require('express');
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
 const tasks = require('./tasks');
 
 const app = express();
 const VERSION = process.env.APP_VERSION || 'dev';
 
-app.use(express.json());
+// Sécurité : en-têtes HTTP protecteurs
+app.use(helmet());
+app.disable('x-powered-by');
+
+// Sécurité : 100 requêtes par minute par IP, sauf /health
+app.use(rateLimit({
+  windowMs: 60 * 1000,
+  limit: 100,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  skip: (req) => req.path === '/health',
+}));
+
+// Sécurité : taille maximale du corps JSON
+app.use(express.json({ limit: '10kb' }));
 
 app.get('/', (req, res) => {
   res.json({ message: 'API de tâches', version: VERSION });
@@ -14,7 +31,7 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-// F1 — Lister les tâches (filtre optionnel : ?done=true ou ?done=false)
+// F1 — Lister les tâches
 app.get('/tasks', (req, res) => {
   let result = tasks.list();
   if (req.query.done === 'true' || req.query.done === 'false') {
@@ -24,7 +41,7 @@ app.get('/tasks', (req, res) => {
   res.json(result);
 });
 
-// F2 — Créer une tâche (priorité optionnelle : basse, normale ou haute)
+// F2 — Créer une tâche
 const PRIORITIES = ['basse', 'normale', 'haute'];
 
 app.post('/tasks', (req, res) => {
